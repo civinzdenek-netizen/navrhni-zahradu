@@ -50,8 +50,11 @@ const css=`
 #navrhni-zahradu .nz-th img{max-width:72px;max-height:72px;margin:0}
 #navrhni-zahradu .nz-prod b{font-size:13px;font-weight:600;line-height:1.2}
 #navrhni-zahradu .nz-prod span{font-size:13px;color:var(--nz-mute);white-space:nowrap}
-#navrhni-zahradu .nz-sum{border-top:1px solid var(--nz-line);padding-top:12px}
-#navrhni-zahradu .nz-sum ul{list-style:none;margin:0 0 10px;padding:0;font-size:15px}
+#navrhni-zahradu .nz-sum{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-top:12px;padding:14px 16px;background:var(--nz-panel);border:2px solid var(--nz-moss);border-radius:14px}
+#navrhni-zahradu .nz-sumL{flex:1 1 260px}#navrhni-zahradu .nz-sumL h3{margin-bottom:6px}
+#navrhni-zahradu .nz-sumR{flex:0 1 300px;display:flex;flex-direction:column;gap:8px;width:100%}
+#navrhni-zahradu .nz-sumR .nz-total{margin:0}#navrhni-zahradu #nz-cart{width:100%;min-height:50px;font-size:17px}
+#navrhni-zahradu .nz-sum ul{list-style:none;margin:0;padding:0;font-size:15px;max-height:150px;overflow:auto}
 #navrhni-zahradu .nz-sum li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;margin:0}
 #navrhni-zahradu .nz-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 #navrhni-zahradu .nz-total{display:flex;justify-content:space-between;font-weight:700;font-size:20px;margin-bottom:10px}
@@ -70,12 +73,12 @@ root.innerHTML=`<div class="nz-wrap"><section>
  <div class="nz-bar"><label class="nz-btn">Nahrát fotku zahrady<input class="nz-file" id="nz-photo" type="file" accept="image/*"></label>
  <button id="nz-calib">Nastavit měřítko</button><button id="nz-snap">Uložit jako obrázek</button><button id="nz-clear">Vyčistit</button></div>
  <div class="nz-stage" id="nz-stage"><img class="nz-bg" id="nz-bg" alt="Fotka zahrady"><svg class="nz-ref" id="nz-ref"></svg><div class="nz-hint" id="nz-hint"></div></div>
- <div class="nz-tools" id="nz-tools"></div></section>
+ <div class="nz-tools" id="nz-tools"></div>
+ <div class="nz-sum"><div class="nz-sumL"><h3>Vaše sestava</h3><ul id="nz-list"></ul></div>
+ <div class="nz-sumR"><div class="nz-total"><span>Celkem</span><span class="nz-num" id="nz-total">0 Kč</span></div>
+ <button class="nz-pri" id="nz-cart">Vložit vše do košíku</button></div></div></section>
  <aside class="nz-side"><h2>Dekorace</h2><input class="nz-search" id="nz-q" type="search" placeholder="Hledat (sova, trpaslík…)" aria-label="Hledat dekoraci">
- <div class="nz-cats" id="nz-cats"></div><div class="nz-grid" id="nz-grid"><span class="nz-note">Načítám výrobky…</span></div>
- <div class="nz-sum"><h3 style="margin-bottom:8px">Vaše sestava</h3><ul id="nz-list"></ul>
- <div class="nz-total"><span>Celkem</span><span class="nz-num" id="nz-total">0 Kč</span></div>
- <button class="nz-pri" id="nz-cart" style="width:100%">Vložit vše do košíku</button></div></aside></div>
+ <div class="nz-cats" id="nz-cats"></div><div class="nz-grid" id="nz-grid"><span class="nz-note">Načítám výrobky…</span></div></aside></div>
  <div class="nz-dlg" id="nz-dlg" role="dialog" aria-modal="true"><div id="nz-dlgIn"></div></div>`;
 
 const $=id=>document.getElementById(id);
