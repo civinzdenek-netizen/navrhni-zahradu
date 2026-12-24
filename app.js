@@ -8,6 +8,13 @@ const me=document.currentScript&&document.currentScript.src;
 const BASE=root.dataset.base||(me?me.replace(/[^/]*$/,''):'./');
 const SHOP='https://www.pierre-design.cz';
 const onShop=/(^|\.)pierre-design\.cz$/.test(location.hostname);
+const DATA=root.dataset.data||'https://raw.githubusercontent.com/civinzdenek-netizen/navrhni-zahradu/main/products.json';
+// anonymní statistiky: náhodné číslo návštěvy jen v paměti stránky, nic se neukládá do prohlížeče
+const SB='https://zaliddeklnhfpzkvtgfd.supabase.co/rest/v1/events',SBK='sb_publishable_o2-sv1z8tfvC0Mbi5oR4rQ_MnkX_YA-';
+const SID=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+const DEV=matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=600?'tablet':'mobil'):'pocitac';
+function track(type,o){if(!onShop||/[?&]nztest/.test(location.search))return;try{fetch(SB,{method:'POST',keepalive:true,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(Object.assign({session:SID,type,device:DEV},o||{}))}).catch(()=>{})}catch(e){}}
+track('open');
 
 const css=`
 #navrhni-zahradu{--nz-bg:#f4f3ee;--nz-panel:#fff;--nz-ink:#1f2a1c;--nz-mute:#5d6758;--nz-line:#dcdcd2;--nz-moss:#3f6b2f;--nz-accent:#c8642a;--nz-soft:#eef0e8;color:var(--nz-ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
@@ -85,7 +92,7 @@ const $=id=>document.getElementById(id);
 const stage=$('nz-stage'),bg=$('nz-bg'),ref=$('nz-ref'),hint=$('nz-hint'),tools=$('nz-tools');
 const kc=n=>Math.round(n).toLocaleString('cs-CZ')+' Kč';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgUrl=p=>BASE+'img/'+encodeURIComponent(p.id)+'.webp';
+const imgUrl=p=>BASE+'img/'+encodeURIComponent(p.id)+'.webp'+(p.v?'?v='+p.v:'');
 
 // ukázková zahrada
 const demo=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cde6"/><stop offset="1" stop-color="#e6efe0"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fae62"/><stop offset="1" stop-color="#4f7a35"/></linearGradient></defs><rect width="1200" height="320" fill="url(#s)"/><g fill="#5e874a"><circle cx="120" cy="250" r="110"/><circle cx="260" cy="220" r="90"/><circle cx="1050" cy="230" r="130"/><circle cx="920" cy="260" r="80"/></g><rect y="300" width="1200" height="500" fill="url(#l)"/><g fill="#b98a5a">${Array.from({length:40},(_,i)=>`<rect x="${i*30+4}" y="250" width="22" height="80" rx="3"/>`).join('')}<rect y="270" width="1200" height="8"/><rect y="305" width="1200" height="8"/></g><path d="M520 800 Q560 520 600 330 L640 330 Q690 520 760 800 Z" fill="#c9bea8"/><g fill="#3f6b2f" opacity=".5">${Array.from({length:60},(_,i)=>`<circle cx="${(i*197)%1200}" cy="${340+(i*83)%440}" r="${2+(i%3)}"/>`).join('')}</g><ellipse cx="230" cy="560" rx="150" ry="40" fill="#6b4a2e"/><g fill="#d9577a">${[170,215,260,300].map(x=>`<circle cx="${x}" cy="540" r="12"/>`).join('')}</g></svg>`;
@@ -105,7 +112,7 @@ const ro=new ResizeObserver(layout);ro.observe(stage);
 
 function add(p,x,y){const el=document.createElement('div');el.className='nz-item';
  el.innerHTML=`<div class="nz-shadow"></div><img alt="${esc(p.name)}" src="${imgUrl(p)}" crossorigin="anonymous" draggable="false"><div class="nz-h" title="Zvětšit / zmenšit"></div>`;
- stage.appendChild(el);const it={p,x,y,k:1,r:0,f:false,el};items.push(it);bind(it);select(it);layout();summary()}
+ stage.appendChild(el);const it={p,x,y,k:1,r:0,f:false,el};items.push(it);track('add',{product:p.id,value:p.price});bind(it);select(it);layout();summary()}
 
 function bind(it){const el=it.el;
  el.addEventListener('pointerdown',e=>{e.preventDefault();select(it);const h=e.target.classList.contains('nz-h'),r=stage.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=it.x,oy=it.y,ok=it.k;el.setPointerCapture(e.pointerId);
@@ -137,7 +144,7 @@ function renderCat(){const cats=['Vše',...new Set(P.map(p=>p.cat))];
 catsEl.addEventListener('click',e=>{const c=e.target.closest('button')?.dataset.c;if(c){cat=c;renderCat()}});
 $('nz-q').addEventListener('input',e=>{q=norm(e.target.value.trim());renderCat()});
 grid.addEventListener('click',e=>{const id=e.target.closest('.nz-prod')?.dataset.id;const p=P.find(x=>x.id===id);if(p)add(p,.3+Math.random()*.4,.62+Math.random()*.25)});
-fetch(BASE+'products.json').then(r=>r.json()).then(d=>{P=d;renderCat()}).catch(()=>{grid.innerHTML='<span class="nz-note">Výrobky se nepodařilo načíst. Zkuste stránku obnovit.</span>'});
+fetch(DATA,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch(BASE+'products.json')).then(r=>r.json()).then(d=>{P=d.filter(p=>!p.hidden);renderCat()}).catch(()=>{grid.innerHTML='<span class="nz-note">Výrobky se nepodařilo načíst. Zkuste stránku obnovit.</span>'});
 
 // souhrn
 function groups(){const m=new Map();for(const i of items)m.set(i.p.id,{p:i.p,n:(m.get(i.p.id)?.n||0)+1});return[...m.values()]}
@@ -145,7 +152,7 @@ function summary(){const g=groups();$('nz-list').innerHTML=g.length?g.map(({p,n}
  $('nz-total').textContent=kc(g.reduce((s,{p,n})=>s+p.price*n,0));$('nz-cart').disabled=!g.length;$('nz-snap').disabled=!g.length}
 summary();
 
-$('nz-photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{setBg(rd.result);setTimeout(startCalib,300)};rd.readAsDataURL(f);e.target.value=''});
+$('nz-photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{setBg(rd.result);track('photo');setTimeout(startCalib,300)};rd.readAsDataURL(f);e.target.value=''});
 $('nz-clear').addEventListener('click',()=>{for(const i of items)i.el.remove();items=[];sel=null;summary();renderTools()});
 
 // měřítko
@@ -160,7 +167,7 @@ function askLen(){openDlg(`<h3>Jak vysoké je to, co jste označili?</h3><p clas
  <p class="nz-note">Posuňte modrou čáru na úroveň obzoru (výška očí fotografa).</p><div class="nz-row"><input id="nz-hz" type="range" min="5" max="80" value="${Math.round(scale.yH*100)}" style="width:100%"></div>
  <div class="nz-row"><button class="nz-pri" id="nz-ok">Použít měřítko</button><button id="nz-cancel">Zrušit</button></div>`);
  const hz=$('nz-hz');const showH=()=>{const r=stage.getBoundingClientRect(),y=hz.value/100*r.height;ref.querySelector('.hz')?.remove();ref.insertAdjacentHTML('beforeend',`<line class="hz" x1="0" x2="${r.width}" y1="${y}" y2="${y}" stroke="#a9cde6" stroke-width="2" stroke-dasharray="8 6"/>`)};hz.addEventListener('input',showH);showH();
- $('nz-ok').onclick=()=>{const cm=Number($('nz-len').value)||200,[a,b]=pts,base=Math.max(a.y,b.y),yH=Math.min(hz.value/100,base-.02);scale={yRef:base,ppm:Math.abs(a.y-b.y)/(cm/100),yH};for(const i of items){i.y=Math.max(i.y,yH+.03);i.k=1}closeDlg();setTimeout(()=>{ref.innerHTML=''},1500);layout()};
+ $('nz-ok').onclick=()=>{const cm=Number($('nz-len').value)||200,[a,b]=pts,base=Math.max(a.y,b.y),yH=Math.min(hz.value/100,base-.02);scale={yRef:base,ppm:Math.abs(a.y-b.y)/(cm/100),yH};track('scale');for(const i of items){i.y=Math.max(i.y,yH+.03);i.k=1}closeDlg();setTimeout(()=>{ref.innerHTML=''},1500);layout()};
  $('nz-cancel').onclick=()=>{ref.innerHTML='';closeDlg()}}
 
 const dlg=$('nz-dlg'),dlgIn=$('nz-dlgIn');
@@ -172,7 +179,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 // košík Upgates: <adresa výrobku>?addtocart=1&quantity=N&return=cart
 const cartUrl=(p,n,ret)=>(onShop?'':SHOP)+p.url+'?addtocart=1&quantity='+n+'&return='+ret;
 function manualList(g,msg){openDlg(`<h3>${msg}</h3><p class="nz-note">Klepněte postupně na „Do košíku“ u každého výrobku.</p><ul class="nz-links" style="list-style:none;padding:0">${g.map(({p,n})=>`<li><span>${n}× ${esc(p.name)} · ${kc(p.price*n)}</span><a href="${esc(cartUrl(p,n,'back'))}" target="_blank" rel="noopener">Do košíku</a></li>`).join('')}</ul><div class="nz-row"><button class="nz-pri" data-close>Zavřít</button></div>`)}
-$('nz-cart').addEventListener('click',async e=>{const g=groups();if(!g.length)return;const btn=e.currentTarget;
+$('nz-cart').addEventListener('click',async e=>{const g=groups();if(!g.length)return;const btn=e.currentTarget;track('cart',{qty:g.reduce((s,x)=>s+x.n,0),value:g.reduce((s,{p,n})=>s+p.price*n,0),product:g.map(x=>x.p.id).join(',').slice(0,500)});
  if(!onShop){manualList(g,'Do košíku vložíte tyto výrobky');return}
  btn.disabled=true;
  try{for(let k=0;k<g.length-1;k++){btn.textContent=`Vkládám ${k+1}/${g.length}…`;const r=await fetch(cartUrl(g[k].p,g[k].n,'back'),{credentials:'include'});if(!r.ok)throw new Error(r.status)}
@@ -185,6 +192,6 @@ $('nz-snap').addEventListener('click',async()=>{select(null);try{const W=Math.mi
  x.drawImage(await load(bg.src),0,0,W,H);const f=W/stage.getBoundingClientRect().width;
  for(const it of [...items].sort((a,b)=>a.y-b.y)){const el=it.el,w=el.offsetWidth*f,h=el.offsetHeight*f,l=el.offsetLeft*f,t=el.offsetTop*f,im=await load(imgUrl(it.p));
   x.save();x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(l+w/2,t+h,w*.45,h*.06,0,0,Math.PI*2);x.fill();x.translate(l+w/2,t+h);x.rotate(it.r*Math.PI/180);x.scale(it.f?-1:1,1);x.drawImage(im,-w/2,-h,w,h);x.restore()}
- openDlg(`<h3>Váš návrh zahrady</h3><p class="nz-note">Obrázek uložíte podržením prstu na něm (mobil) nebo pravým tlačítkem myši → Uložit obrázek.</p><img src="${cv.toDataURL('image/jpeg',.9)}" alt="Návrh zahrady"><div class="nz-row"><button class="nz-pri" data-close>Zavřít</button></div>`)}
+ track('snap',{qty:items.length});openDlg(`<h3>Váš návrh zahrady</h3><p class="nz-note">Obrázek uložíte podržením prstu na něm (mobil) nebo pravým tlačítkem myši → Uložit obrázek.</p><img src="${cv.toDataURL('image/jpeg',.9)}" alt="Návrh zahrady"><div class="nz-row"><button class="nz-pri" data-close>Zavřít</button></div>`)}
  catch(err){openDlg('<h3>Obrázek se nepodařilo vytvořit</h3><p>Zkuste to prosím znovu.</p><div class="nz-row"><button class="nz-pri" data-close>Zavřít</button></div>')}});
 })();
