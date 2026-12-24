@@ -305,8 +305,6 @@ def main():
             im = Image.open(p).convert('RGBA')
             im.thumbnail((T - 6, T - 6), Image.LANCZOS)
             sh.paste(im, ((i % C) * T + (T - im.width) // 2, (i // C) * T + (T - im.height) // 2), im)
-        if docs[slug].get('ti') != i:
-            upd[slug]['ti'] = i
     sh.save(os.path.join(a.out, 'thumbs.webp'), 'WEBP', quality=78)
 
     # 5) statistiky
